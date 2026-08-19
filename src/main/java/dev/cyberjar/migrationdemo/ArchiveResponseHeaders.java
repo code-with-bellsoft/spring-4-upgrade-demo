@@ -3,7 +3,6 @@ package dev.cyberjar.migrationdemo;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
-import org.springframework.util.MultiValueMap;
 
 import java.net.URI;
 import java.time.Duration;
@@ -14,7 +13,7 @@ public class ArchiveResponseHeaders {
     public static final String SOURCE_NODE_HEADER =
             "X-Archive-Source-Node";
 
-    public MultiValueMap<String, String> forFragment(
+    public HttpHeaders forFragment(
             DataFragment fragment) {
 
         HttpHeaders headers = new HttpHeaders();
@@ -36,7 +35,7 @@ public class ArchiveResponseHeaders {
         return headers;
     }
 
-    public MultiValueMap<String, String> forCreatedFragment(
+    public HttpHeaders forCreatedFragment(
             DataFragment fragment,
             URI location) {
 

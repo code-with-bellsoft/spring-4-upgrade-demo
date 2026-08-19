@@ -1,8 +1,9 @@
 package dev.cyberjar.migrationdemo;
 
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.module.SimpleModule;
 
 import java.math.BigDecimal;
 
@@ -10,12 +11,18 @@ import java.math.BigDecimal;
 public class JacksonConfig {
 
     @Bean
-    Jackson2ObjectMapperBuilderCustomizer creditSerializerCustomizer() {
+    JsonMapperBuilderCustomizer creditSerializerCustomizer() {
 
-        return builder ->
-                builder.serializerByType(
-                        BigDecimal.class,
-                        new CreditSerializer()
-                );
+
+        return builder -> {
+            SimpleModule module = new SimpleModule();
+
+            module.addSerializer(
+                    BigDecimal.class,
+                    new CreditSerializer()
+            );
+
+            builder.addModule(module);
+        };
     }
 }
