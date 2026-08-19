@@ -16,9 +16,13 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 @WebMvcTest(DataFragmentController.class)
-@Import(JacksonConfig.class)
+@Import({
+        JacksonConfig.class,
+        ArchiveResponseHeaders.class
+})
 class DataFragmentControllerTest {
 
     @Autowired
@@ -43,6 +47,22 @@ class DataFragmentControllerTest {
 
         mockMvc.perform(get("/fragments/1"))
                 .andExpect(status().isOk())
+
+                .andExpect(header().string(
+                        "X-Archive-Source-Node",
+                        "Sector-7 Relay"
+                ))
+
+                .andExpect(header().string(
+                        "ETag",
+                        "\"fragment-1\""
+                ))
+
+                .andExpect(header().string(
+                        "Cache-Control",
+                        "max-age=300, public"
+                ))
+
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.label")
                         .value("Transit Grid Snapshot"))

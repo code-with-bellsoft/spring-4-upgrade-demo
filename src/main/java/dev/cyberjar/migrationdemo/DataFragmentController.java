@@ -2,6 +2,7 @@ package dev.cyberjar.migrationdemo;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,9 +19,12 @@ import java.util.List;
 public class DataFragmentController {
 
     private final DataFragmentService service;
+    private final ArchiveResponseHeaders responseHeaders;
 
-    public DataFragmentController(DataFragmentService service) {
+
+    public DataFragmentController(DataFragmentService service, ArchiveResponseHeaders responseHeaders) {
         this.service = service;
+        this.responseHeaders = responseHeaders;
     }
 
     @GetMapping
@@ -36,8 +40,13 @@ public class DataFragmentController {
             @PathVariable Long id) {
 
         return service.findById(id)
-                .map(DataFragmentResponse::from)
-                .map(ResponseEntity::ok)
+                .map(fragment ->
+                        new ResponseEntity<>(
+                                DataFragmentResponse.from(fragment),
+                                responseHeaders.forFragment(fragment),
+                                HttpStatus.OK
+                        )
+                )
                 .orElseGet(() ->
                         ResponseEntity.notFound().build());
     }
@@ -56,8 +65,13 @@ public class DataFragmentController {
         URI location =
                 URI.create("/fragments/" + created.getId());
 
-        return ResponseEntity
-                .created(location)
-                .body(DataFragmentResponse.from(created));
+        return new ResponseEntity<>(
+                DataFragmentResponse.from(created),
+                responseHeaders.forCreatedFragment(
+                        created,
+                        location
+                ),
+                HttpStatus.CREATED
+        );
     }
 }

@@ -25,14 +25,15 @@ class NeonArchiveIntegrationTest {
     void storesAndRetrievesFragment() {
 
         String requestBody = """
-                {
-                  "label": "Orbital Weather Feed",
-                  "sourceNode": "Aster Relay",
-                  "accessFee": 31.5,
-                  "capturedAt": "2084-04-02"
-                }
-                """;
+            {
+              "label": "Orbital Weather Feed",
+              "sourceNode": "Aster Relay",
+              "accessFee": 31.5,
+              "capturedAt": "2084-04-02"
+            }
+            """;
 
+        // Request headers
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -55,7 +56,17 @@ class NeonArchiveIntegrationTest {
                         "\"accessFee\":\"31.50 cr\""
                 );
 
+        // Response headers returned after creation
         assertThat(created.getHeaders().getLocation())
+                .isNotNull();
+
+        assertThat(
+                created.getHeaders()
+                        .getFirst("X-Archive-Source-Node")
+        )
+                .isEqualTo("Aster Relay");
+
+        assertThat(created.getHeaders().getETag())
                 .isNotNull();
 
         String location =
@@ -79,5 +90,24 @@ class NeonArchiveIntegrationTest {
                         "\"accessFee\":\"31.50 cr\"",
                         "\"capturedAt\":\"2084-04-02\""
                 );
+
+        // Response headers returned when retrieving the fragment
+        assertThat(
+                retrieved.getHeaders()
+                        .getFirst("X-Archive-Source-Node")
+        )
+                .isEqualTo("Aster Relay");
+
+        assertThat(retrieved.getHeaders().getETag())
+                .isNotNull();
+
+        String cacheControl =
+                retrieved.getHeaders()
+                        .getFirst(HttpHeaders.CACHE_CONTROL);
+
+        assertThat(cacheControl)
+                .contains("max-age=300")
+                .contains("public");
     }
+
 }
